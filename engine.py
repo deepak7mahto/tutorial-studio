@@ -1508,9 +1508,18 @@ class StudioPage:
     def highlight(self, locator: "Locator", hold_sec: float = 0.0, timeout_ms: int | None = None) -> None:
         self.ensure_overlay()
         locator.wait_for(state="visible", timeout=timeout_ms or self._timeout_ms)
-        locator.scroll_into_view_if_needed()
-        box = locator.bounding_box()
-        if box:
+        box = locator.evaluate(
+            """el => {
+                el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+                return new Promise(resolve => {
+                    requestAnimationFrame(() => requestAnimationFrame(() => {
+                        const r = el.getBoundingClientRect();
+                        resolve({ x: r.x, y: r.y, width: r.width, height: r.height });
+                    }));
+                });
+            }"""
+        )
+        if box and box.get("width", 0) > 0 and box.get("height", 0) > 0:
             self.page.evaluate("rect => window.__tsHighlightRect && window.__tsHighlightRect(rect)", box)
             self.page.evaluate(
                 "([x, y]) => window.__tsMoveCursor && window.__tsMoveCursor(x, y)",
