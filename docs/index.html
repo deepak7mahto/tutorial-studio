@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tutorial Studio — Storyboards to 1080p Tutorials</title>
+  <meta name="description" content="Turn declarative YAML/JSON storyboards into synced 1080p tutorials with local Apple Silicon TTS, word-level karaoke captions, Playwright, HyperFrames, and FFmpeg mastering." />
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --code-bg: #f1f5f9;
+      --radius: 14px;
+      --max: 1020px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--text-2); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 42px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      font-weight: 750;
+      max-width: 760px;
+    }
+    .lead {
+      margin: 18px 0 28px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--text-2);
+      max-width: 650px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); background: #fcfdff; }
+    .meta-line {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Main Screenshot */
+    .shot-frame {
+      margin: 38px 0 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 9px;
+      border: 1px solid #f1f5f9;
+    }
+
+    /* Sections */
+    section {
+      padding: 46px 0;
+      border-top: 1px solid var(--border);
+    }
+    section.no-border { border-top: none; padding-top: 24px; }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+    .section-lead {
+      margin: 0 0 26px;
+      color: var(--text-2);
+      max-width: 640px;
+    }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-2);
+      line-height: 1.55;
+    }
+
+    /* Output Previews */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .preview-card img {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+    }
+    .preview-cap {
+      padding: 10px 6px 4px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Code */
+    pre {
+      margin: 0;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1e293b;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    pre code { background: none; padding: 0; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      background: #fcfdff;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Credits & Footer */
+    .credits-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-2);
+      font-size: 14px;
+      line-height: 1.85;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 44px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .preview-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="images/logo.svg" alt="Tutorial Studio logo" />
+        <span>Tutorial Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#credits">Credits</a>
+        <a href="https://github.com/deepak7mahto/tutorial-studio">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <span class="eyebrow">v0.2.0 · Open Source · MIT</span>
+      <h1>Turn YAML storyboards into synced 1080p tutorials.</h1>
+      <p class="lead">
+        Audio-first video generation with local Apple Silicon TTS, word-level karaoke captions,
+        live Playwright recording, HyperFrames motion graphics, and FFmpeg mastering.
+        No paid API keys required.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/deepak7mahto/tutorial-studio/releases/download/v0.2.0/Tutorial-Studio-0.2.0-arm64.dmg">
+          Download macOS (.dmg)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/deepak7mahto/tutorial-studio">
+          View on GitHub
+        </a>
+      </div>
+      <div class="meta-line">
+        macOS (Apple Silicon) &amp; Linux · Python 3.11+ · FFmpeg · Local-first
+      </div>
+
+      <div class="shot-frame">
+        <img src="images/studio_ui.png" alt="Tutorial Studio white-theme local web workbench" />
+      </div>
+    </div>
+
+    <section id="features" class="no-border">
+      <h2>How it works</h2>
+      <p class="section-lead">
+        Narration is synthesized first and measured with <code>ffprobe</code>. Every browser action,
+        animation cue, and caption overlay is paced directly to the audio.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>Dual Renderers</h3>
+          <p><code>playwright</code> records live web apps with cursor glides, ripples, and highlights; <code>hyperframes</code> renders HTML/CSS/GSAP scenes via Chrome BeginFrame.</p>
+        </div>
+        <div class="card">
+          <h3>Local MLX Voiceover</h3>
+          <p>Run <code>Kokoro-82M</code> and <code>Qwen3-TTS</code> offline on Apple Silicon via <code>mlx-audio</code>, or fall back to free <code>edge-tts</code> on any platform.</p>
+        </div>
+        <div class="card">
+          <h3>Karaoke Captions</h3>
+          <p>Export <code>.srt</code> subtitles and optionally burn <code>pill</code> or word-level <code>karaoke</code> overlays aligned locally with <code>mlx-whisper</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Studio Audio Mastering</h3>
+          <p>Vocal EQ, compression, two-pass <code>-14 LUFS</code> loudness normalization, and optional sidechain-ducked background music via FFmpeg.</p>
+        </div>
+        <div class="card">
+          <h3>Hardware Encoding &amp; QA</h3>
+          <p>Auto-detects <code>h264_videotoolbox</code> on macOS with <code>libx264</code> fallback, and runs <code>blackdetect</code>/<code>freezedetect</code> checks after every build.</p>
+        </div>
+        <div class="card">
+          <h3>Local Web Workbench</h3>
+          <p>URL auto-drafting, visual scene cards, YAML editor, voice audition, live SSE logs, and Range-streaming preview playback on localhost.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Rendered output</h2>
+      <p class="section-lead">
+        Sample 1080p frames produced from <code>storyboards/upgrade_showcase.yaml</code> using Kokoro-82M, HyperFrames, and <code>mlx-whisper</code> karaoke alignment.
+      </p>
+      <div class="preview-grid">
+        <div class="preview-card">
+          <img src="images/intro_preview.png" alt="Rendered title card with karaoke caption highlight" />
+          <div class="preview-cap">Title card with active word highlight</div>
+        </div>
+        <div class="preview-card">
+          <img src="images/karaoke_preview.png" alt="Rendered HyperFrames hero KPI slide with karaoke caption highlight" />
+          <div class="preview-cap">HyperFrames <code>hero_kpi</code> scene at 1920×1080</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install &amp; run</h2>
+      <p class="section-lead">
+        Requires Python 3.11+ and <code>ffmpeg</code>/<code>ffprobe</code> (<code>brew install ffmpeg</code>). Node.js 22.19+ is only needed for <code>--renderer hyperframes</code>.
+      </p>
+      <pre><code>python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+playwright install chromium
+
+# Optional on Apple Silicon: offline TTS &amp; word-level captions
+pip install -e '.[mlx]'
+pip install mlx-whisper
+
+# Render the included sample storyboard
+tutorial-studio build storyboards/upgrade_showcase.yaml \
+  --renderer hyperframes \
+  --orientation horizontal \
+  --burn-captions \
+  --caption-style karaoke
+
+# Or open the local white-theme workbench
+tutorial-studio ui</code></pre>
+    </section>
+
+    <section id="hardware">
+      <h2>Recommended hardware</h2>
+      <p class="section-lead">
+        Tutorial Studio runs across macOS and Linux, with the fastest local workflow on Apple Silicon.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>Experience</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Apple Silicon Mac (M2–M5 Pro/Max, 16 GB+ RAM)</strong></td>
+              <td>Recommended. Runs MLX TTS, <code>mlx-whisper</code>, <code>h264_videotoolbox</code>, and 1080p renders comfortably.</td>
+            </tr>
+            <tr>
+              <td><strong>Apple Silicon Mac (M1–M4 base, 8–16 GB RAM)</strong></td>
+              <td>Fast hardware encoding and <code>Kokoro-82M</code>. 16 GB is recommended if using <code>mlx-whisper</code> or <code>Qwen3-TTS</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Linux / Intel Mac (4+ cores, 8 GB+ RAM)</strong></td>
+              <td>Supported with <code>--provider edge</code>, <code>libx264</code>, and <code>--caption-style pill</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="credits">
+      <h2>Credits</h2>
+      <p class="section-lead">
+        Built with open-source tools, models, and libraries maintained by their communities:
+      </p>
+      <ul class="credits-list">
+        <li><a href="https://playwright.dev/">Playwright</a>, <a href="https://github.com/hyperframes">HyperFrames</a>, <a href="https://gsap.com/">GSAP</a>, and <a href="https://ffmpeg.org/">FFmpeg</a></li>
+        <li><a href="https://github.com/ml-explore/mlx">MLX</a>, <a href="https://github.com/Blaizzy/mlx-audio">mlx-audio</a>, and <a href="https://github.com/ml-explore/mlx-examples/tree/main/whisper">mlx-whisper</a></li>
+        <li><a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M</a>, <a href="https://huggingface.co/mlx-community">mlx-community</a> quantized weights, and <a href="https://github.com/rany2/edge-tts">edge-tts</a></li>
+        <li><a href="https://pyyaml.org/">PyYAML</a>, <a href="https://numpy.org/">NumPy</a>, and <a href="https://github.com/bastibe/python-soundfile">python-soundfile</a></li>
+        <li>Influenced by programmatic video tools like <a href="https://www.remotion.dev/">Remotion</a>, <a href="https://re.video/">Revideo</a>, and <a href="https://motioncanvas.io/">Motion Canvas</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <span>Tutorial Studio · MIT License</span>
+      <span>
+        <a href="https://github.com/deepak7mahto/tutorial-studio">Repository</a> ·
+        <a href="https://github.com/deepak7mahto/tutorial-studio/releases/tag/v0.2.0">Releases</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
