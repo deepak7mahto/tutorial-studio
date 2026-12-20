@@ -106,6 +106,16 @@ tutorial-studio voices
 tutorial-studio ui [--port 4190] [--no-browser]
 ```
 
+## macOS app bundle
+
+Build a self-contained `.app` bundle (with custom `AppIcon.icns`) and a drag-and-drop `.dmg` installer:
+
+```bash
+./packaging/build_macos_bundle.sh
+```
+
+Outputs `dist/Tutorial Studio.app` and `dist/Tutorial-Studio-0.2.0-arm64.dmg`. On first launch, the app bootstraps an isolated Python venv under `~/Library/Application Support/Tutorial Studio/venv` if one isn't already installed, starts the local workbench server, and opens the UI in a standalone window.
+
 ## Docs
 
 - [Storyboard Schema & Actions](docs/STORYBOARD_SCHEMA.md)
