@@ -6,6 +6,18 @@ Runs **100% locally on Apple Silicon** (MLX voiceover + `mlx-whisper` alignment 
 
 ---
 
+## Screenshots
+
+### Standalone Web Studio UI (`tutorial-studio ui`)
+![Tutorial Studio White-Theme Web Workbench](docs/images/studio_ui.png)
+
+### Rendered 1080p Output (HyperFrames + `mlx-whisper` Karaoke Captions)
+| Title Card + Karaoke Captions | Motion Graphics (`hero_kpi`) + Word Highlight |
+| :---: | :---: |
+| ![Intro card with karaoke caption highlight](docs/images/intro_preview.png) | ![HyperFrames hero KPI slide with karaoke caption highlight](docs/images/karaoke_preview.png) |
+
+---
+
 ## Features
 
 - **Audio-First Sync Engine:** Synthesizes narration first, measures exact durations with `ffprobe`, and paces every animation and browser action to match the audio.
