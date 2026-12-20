@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+.venv/
+venv-tts/
+tutorial_output/
+.cache/
+*.mp4
+*.mp3
+*.wav
+*.srt

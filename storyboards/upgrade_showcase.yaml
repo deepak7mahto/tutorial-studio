@@ -1,0 +1,56 @@
+slug: upgrade_showcase
+renderer: hyperframes
+base_url: "https://example.com"
+orientation: horizontal
+
+brand:
+  name: "Tutorial Studio"
+  logo_letter: "T"
+  accent_color: "#2563eb"
+  accent_dark: "#1d4ed8"
+  tagline: "Local AI Video Engine"
+  website: "https://github.com/tutorial-studio"
+
+audio:
+  provider: kokoro
+  voice: af_heart
+  speed: 1.08
+
+youtube:
+  title: "Tutorial Studio — Upgraded Pipeline Demo"
+  description: "Sample render demonstrating Apple Silicon VideoToolbox encoding, mlx-whisper word-level karaoke captions, and automated FFmpeg QA checks."
+  tags: "tutorial-studio, mlx-whisper, hyperframes, ffmpeg, videotoolbox"
+
+intro:
+  eyebrow: "Upgraded Pipeline"
+  title: "Faster Renders, Smarter Captions"
+  subtitle: "VideoToolbox + mlx-whisper karaoke + FFmpeg QA."
+  pills: ["h264_videotoolbox", "mlx-whisper", "-14 LUFS"]
+  narration: "Here is Tutorial Studio with three new upgrades running locally on Apple Silicon."
+
+scenes:
+  - id: "01_upgrades"
+    chapter_num: "01"
+    title: "What Changed"
+    subtitle: "Hardware encoding, word-level sync, and QA checks"
+    post_pause_sec: 0.4
+    narration: "Hardware encoding speeds up every pass, mlx-whisper highlights every word in sync, and FFmpeg checks every frame automatically."
+    visual:
+      type: hero_kpi
+      eyebrow: "Zero Paid APIs"
+      headline: "Pro Captions, Local Speed"
+      subtitle: "Built right into your existing YAML workflow."
+      kpis:
+        - value: "HW H.264"
+          label: "VideoToolbox"
+        - value: "Word Sync"
+          label: "mlx-whisper"
+        - value: "Auto QA"
+          label: "Black & Freeze"
+
+outro:
+  eyebrow: "Ready to Render"
+  title: "Run It From One Command"
+  subtitle: "tutorial-studio build --burn-captions --caption-style karaoke"
+  pills: ["Local Offline", "1080p MP4"]
+  narration: "Just pass caption style karaoke to try it on your next video."

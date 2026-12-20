@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tutorial-studio"
+version = "0.2.0"
+description = "Declarative YouTube tutorial recorder and local Apple Silicon MLX voiceover studio"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.48",
+    "edge-tts>=6.1",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+    "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+mlx = [
+    "mlx-audio>=0.1",
+]
+
+[project.scripts]
+tutorial-studio = "cli:main"
+
+[tool.setuptools]
+py-modules = ["cli", "engine", "hyperframes_renderer", "studio_server"]

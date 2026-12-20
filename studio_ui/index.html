@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tutorial Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Tutorial Studio</div>
+        <div class="brand-sub">Local Video Workbench</div>
+      </div>
+    </div>
+
+    <form id="draftForm" class="draft-bar" autocomplete="off">
+      <span class="draft-icon" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </span>
+      <input id="draftUrl" type="url" placeholder="Paste any URL to auto-draft a storyboard…" required />
+      <button type="submit" id="draftBtn" class="btn btn-soft">Auto-Draft</button>
+    </form>
+
+    <div class="top-actions">
+      <select id="storyboardSelect" class="sb-select" title="Load workspace storyboard"></select>
+      <button id="saveBtn" class="btn btn-outline" title="Save YAML to disk">Save</button>
+      <button id="renderBtn" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+        <span>Render Video</span>
+      </button>
+      <button id="cancelBtn" class="btn btn-danger hidden">Cancel</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel sidebar">
+      <section class="group">
+        <h3 class="group-title">Pipeline</h3>
+
+        <label class="field">
+          <span class="field-label">Renderer</span>
+          <select id="cfgRenderer">
+            <option value="hyperframes">HyperFrames (GSAP BeginFrame)</option>
+            <option value="playwright">Playwright (Live Browser)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Orientation</span>
+          <select id="cfgOrientation">
+            <option value="horizontal">Horizontal · 1920×1080</option>
+            <option value="vertical">Vertical · 1080×1920</option>
+            <option value="both">Both · 16:9 + 9:16</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="group">
+        <h3 class="group-title">Voiceover</h3>
+
+        <label class="field">
+          <span class="field-label">Engine</span>
+          <select id="cfgProvider">
+            <option value="kokoro">Kokoro-82M (Local MLX)</option>
+            <option value="edge">Edge Neural (EN-IN / Hindi)</option>
+            <option value="qwen3">Qwen3 VoiceDesign (MLX)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Voice</span>
+          <select id="cfgVoice"></select>
+        </label>
+
+        <div class="tts-preview-row">
+          <button id="previewVoiceBtn" type="button" class="btn btn-outline btn-sm btn-full">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span>Audition Voice</span>
+          </button>
+          <audio id="voiceAudio" controls class="hidden"></audio>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3 class="group-title">Captions & QA</h3>
+
+        <label class="switch-row">
+          <span class="switch-text">Burn captions onto MP4</span>
+          <input id="cfgBurnCaptions" type="checkbox" checked />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+
+        <div id="captionStyleWrap" class="segmented-wrap">
+          <span class="field-label">Caption Style</span>
+          <div class="segmented" role="group" aria-label="Caption style">
+            <button type="button" class="seg-btn" data-style="pill">Pill</button>
+            <button type="button" class="seg-btn active" data-style="karaoke">Karaoke</button>
+          </div>
+          <p class="field-hint">Word-level sync via local <code>mlx-whisper</code></p>
+        </div>
+
+        <label class="switch-row">
+          <span class="switch-text">Auto QA (black & freeze)</span>
+          <input id="cfgQaCheck" type="checkbox" checked />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <section class="group library-group">
+        <div class="section-head">
+          <h3 class="group-title">Recent Renders</h3>
+          <button id="refreshLibraryBtn" type="button" class="icon-btn" title="Refresh renders">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="recentRenders" class="render-list"></div>
+      </section>
+    </aside>
+
+    <section class="panel editor-pane">
+      <div class="pane-header">
+        <div class="segmented tabs">
+          <button id="tabVisual" class="seg-btn active" type="button">Visual Scenes</button>
+          <button id="tabYaml" class="seg-btn" type="button">YAML Source</button>
+        </div>
+        <span id="currentPath" class="path-pill">Unsaved draft</span>
+      </div>
+
+      <div id="visualView" class="visual-view"></div>
+      <textarea id="yamlEditor" class="yaml-editor hidden" spellcheck="false"></textarea>
+    </section>
+
+    <aside class="panel output-pane">
+      <div class="pane-header">
+        <h3 class="pane-title">Studio Monitor</h3>
+        <span id="jobStatus" class="status-pill status-idle">Idle</span>
+      </div>
+
+      <div class="monitor-body">
+        <div id="playerWrap" class="player-wrap">
+          <video id="videoPlayer" controls playsinline class="hidden"></video>
+          <div id="playerEmpty" class="player-empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                <polygon points="10 9 15 12 10 15 10 9"></polygon>
+              </svg>
+            </div>
+            <div class="empty-title">No video selected</div>
+            <div class="empty-sub">Render a storyboard or pick a recent render to preview.</div>
+          </div>
+        </div>
+
+        <div id="artifactLinks" class="artifacts"></div>
+      </div>
+
+      <div class="console-section">
+        <div class="console-head">
+          <span>Build Log</span>
+          <span class="console-meta">h264_videotoolbox · -14 LUFS</span>
+        </div>
+        <pre id="consoleLog" class="console-log">Ready.</pre>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
